@@ -1,0 +1,40 @@
+brand:
+  name: "The Last Whistle"
+  handle: "@thelastwhistle"
+  watermark_path: "assets/brand/logo_watermark.png"
+  watermark_opacity: 0.45
+  watermark_size: 44
+
+colors:
+  bg_obsidian: "#060B0A"
+  gold: "#F5B700"
+  white: "#F8FAFC"
+  emerald: "#10B981"
+  muted_gray: "#94A3B8"
+
+gemini:
+  text_model: "gemini-3.5-flash"
+  tts_model: "gemini-2.5-flash-preview-tts"
+  tts_voice: "Charon"
+  tts_style_prompt: "Derin, tok, dramatik ve sürükleyici bir futbol belgeseli anlatıcısı gibi etkileyici ve doğal Türkçe ile oku:"
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  frame_width: 1020
+  frame_height: 680
+  frame_y: 490
+  scene_count: 6
+  music_volume_db: -16
+  font_bold: "C:/Windows/Fonts/segoeuib.ttf"
+  font_regular: "C:/Windows/Fonts/segoeui.ttf"
+  ass_font_name: "Segoe UI"
+
+whisper:
+  model_size: "small"
+  compute_type: "int8"
+  language: "tr"
+
+output_dir: "output"
+db_path: "data/history.json"
