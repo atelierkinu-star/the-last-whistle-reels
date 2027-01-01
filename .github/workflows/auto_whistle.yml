@@ -2,8 +2,8 @@ name: The Last Whistle Auto Reels
 
 on:
   schedule:
-    # 12:17, 18:17 ve 21:17 Europe/Istanbul (Turkiye futbol etkilesim zirveleri, UTC+3 -> 09:17, 15:17, 18:17 UTC)
-    - cron: '17 9,15,18 * * *'
+    # 09:47, 14:47 ve 19:47 Europe/Istanbul (yogun olmayan dakika -> tam 10:00, 15:00, 20:00 civari yayinlanir)
+    - cron: '47 6,11,16 * * *'
   workflow_dispatch:
     inputs:
       dry_publish:
