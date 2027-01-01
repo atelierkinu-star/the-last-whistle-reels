@@ -1,0 +1,115 @@
+name: The Last Whistle Auto Reels
+
+on:
+  schedule:
+    # 12:17, 18:17 ve 21:17 Europe/Istanbul (Turkiye futbol etkilesim zirveleri, UTC+3 -> 09:17, 15:17, 18:17 UTC)
+    - cron: '17 9,15,18 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_publish:
+        description: 'Sadece videoyu uret, sosyal medyaya yukleme'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies (FFmpeg & DejaVu fonts)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate Football Documentary Reel with Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python run_pipeline.py --count 1 --output-meta reel_meta.json
+
+      - name: Upload temporary video & publish to Instagram
+        if: ${{ inputs.dry_publish != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          if [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "IG_ACCESS_TOKEN not set, skipping Instagram."
+            exit 0
+          fi
+          MP4_PATH=$(python -c "import json; print(json.load(open('reel_meta.json'))['reel_mp4'])")
+          gh release view temp-media || gh release create temp-media --title "Temp Media" --notes "Temporary upload for Instagram ingestion"
+          cp "$MP4_PATH" /tmp/reel.mp4
+          gh release upload temp-media /tmp/reel.mp4 --clobber
+          VIDEO_URL="https://github.com/${{ github.repository }}/releases/download/temp-media/reel.mp4"
+          python -m src.instagram_api --meta reel_meta.json --video-url "$VIDEO_URL"
+
+      - name: Cleanup temporary release asset
+        if: always() && inputs.dry_publish != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete-asset temp-media reel.mp4 -y || true
+
+      - name: Publish to YouTube Shorts
+        if: ${{ inputs.dry_publish != true }}
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY_STATUS: public
+        run: |
+          if [ -z "$YT_REFRESH_TOKEN" ]; then
+            echo "YT_REFRESH_TOKEN not set, skipping YouTube Shorts."
+            exit 0
+          fi
+          python -m src.youtube_api --meta reel_meta.json
+
+      - name: Publish to TikTok
+        if: ${{ inputs.dry_publish != true }}
+        continue-on-error: true
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_MODE: direct
+          TIKTOK_PRIVACY: PUBLIC_TO_EVERYONE
+        run: |
+          if [ -z "$TIKTOK_REFRESH_TOKEN" ]; then
+            echo "TIKTOK_REFRESH_TOKEN not set, skipping TikTok."
+            exit 0
+          fi
+          python -m src.tiktok_api --meta reel_meta.json
+
+      - name: Save updated story history & TikTok token
+        if: ${{ always() && inputs.dry_publish != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          if [ -f data/tiktok_token.enc ]; then
+            git add data/tiktok_token.enc
+          fi
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update football story history and tiktok token"
+            git push
+          fi
