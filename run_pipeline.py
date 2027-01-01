@@ -87,8 +87,9 @@ def produce_one(
         out_wav=audio_wav,
     )
 
+    video_queries = script.get("video_search_queries") or [story.wiki_title, story.title]
     clips, hero_img = build_documentary_scenes(
-        wiki_subjects=script.get("wiki_image_subjects") or [story.wiki_title],
+        video_queries=video_queries,
         clips_dir=reel_dir / "clips",
         audio_duration=audio_dur,
         scene_count=int(cfg["video"].get("scene_count", 6)),
@@ -116,7 +117,7 @@ def produce_one(
         cfg=cfg,
         date_location_tag=script.get("date_location_tag", ""),
         headline=script["headline"],
-        source_credit=script.get("source_credit") or "Arşiv: Wikipedia / Wikimedia",
+        source_credit=script.get("source_credit") or "Arşiv Görüntüleri",
     )
 
     music_wav = _pick_music(cfg["music_dir_abs"])
