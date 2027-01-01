@@ -77,9 +77,9 @@ def generate_documentary_script(
         "- 'date_location_tag': Üst sol köşede duracak kısa tarih ve şehir rozeti (BÜYÜK HARF, en fazla 28 karakter). Örnek: '25 MAYIS 2005 · İSTANBUL'.\n"
         "- 'headline': Videonun üstünde duracak BÜYÜK HARF Türkçe belgesel manşeti. En fazla 44 karakter, 1 veya 2 satır (satır bölmek için \\n kullan). Örnek: '3-0\\'DAN DÖNEN\\nİSTANBUL MUCİZESİ!'\n"
         "- 'narration': Gemini TTS ile seslendirilecek 95-115 kelimelik derin, epik ve akıcı belgesel anlatımı. İlk cümle ilk 2 saniyede şok/merak uyandıran güçlü bir açılış olsun. Ardından olayın gerilimini ve dönüm noktasını sinematik dille anlat. Son cümlede izleyiciyi yoruma çeken güçlü bir kapanış sorusu sor. KESİNLİKLE emoji, hashtag, markdown (*, #), parantez içi yönerge veya URL içermesin.\n"
-        "- 'wiki_image_subjects': Hikayedeki stadyum, kilit futbolcular, teknik direktör ve kupanın gerçek fotoğraflarını Wikipedia'dan çekmek için 7 adet TAM İNGİLİZCE Wikipedia sayfa başlığı listesi (örn: ['Atatürk Olympic Stadium', 'Steven Gerrard', 'Paolo Maldini', 'Jerzy Dudek', 'Xabi Alonso', 'Rafael Benítez', 'Carlo Ancelotti']).\n"
+        "- 'video_search_queries': Maçın gerçek özet/arşiv video kliplerini bulmak için 4 adet kısa İngilizce/Türkçe futbol video arama sorgusu listesi (örn: ['Liverpool AC Milan 2005 Istanbul highlights', '2005 Champions League final goals', 'Steven Gerrard Istanbul 2005', 'Istanbul 2005 penalty shootout']).\n"
         "- 'caption': Instagram/Shorts/TikTok açıklaması. Kısa belgesel özeti + yorum sorusu + #thelastwhistle #futbol #futboltarihi #futbolhikayeleri #şampiyonlarligi #efsane hashtagleri.\n"
-        "- 'source_credit': 'Arşiv: Wikipedia / Wikimedia'\n\n"
+        "- 'source_credit': 'Arşiv Görüntüleri'\n\n"
         "Sadece geçerli JSON formatında yanıt ver."
     )
 
@@ -93,7 +93,7 @@ def generate_documentary_script(
         ),
     )
     script = _parse_json_response(resp.text)
-    required = {"story_title", "date_location_tag", "headline", "narration", "wiki_image_subjects", "caption"}
+    required = {"story_title", "date_location_tag", "headline", "narration", "video_search_queries", "caption"}
     missing = required - set(script.keys())
     if missing:
         raise ValueError(f"Gemini script JSON eksik alanlar iceriyor: {missing}")
