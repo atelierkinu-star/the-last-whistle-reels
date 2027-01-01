@@ -94,8 +94,8 @@ def build_documentary_scenes(
     clips_dir: Path,
     audio_duration: float,
     scene_count: int = 6,
-    frame_w: int = 1020,
-    frame_h: int = 680,
+    frame_w: int = 1080,
+    frame_h: int = 1920,
     fps: int = 30,
 ) -> tuple[list[Path], Path]:
     """Download real historical football photos and render smooth Ken Burns documentary scenes."""
@@ -130,9 +130,10 @@ def build_documentary_scenes(
             y_expr = "ih/3-(ih/zoom/3)"
 
         vf = (
-            f"scale=1800:1200:force_original_aspect_ratio=increase,crop=1800:1200,"
+            f"scale=1500:2666:force_original_aspect_ratio=increase,"
+            f"crop=1500:2666:(iw-1500)/2:(ih-2666)/4,"
             f"zoompan=z='{z_expr}':d={frames}:x='{x_expr}':y='{y_expr}':s={frame_w}x{frame_h}:fps={fps},"
-            f"eq=contrast=1.06:saturation=0.92,"
+            f"eq=contrast=1.09:saturation=0.88:brightness=-0.03,"
             f"fade=t=in:st=0:d=0.35,fade=t=out:st={fade_out_start:.2f}:d=0.35,"
             f"format=yuv420p"
         )
