@@ -15,8 +15,8 @@ colors:
 gemini:
   text_model: "gemini-3.5-flash"
   tts_model: "gemini-2.5-flash-preview-tts"
-  tts_voice: "Charon"
-  tts_style_prompt: "Derin, tok, dramatik ve sürükleyici bir futbol belgeseli anlatıcısı gibi etkileyici ve doğal Türkçe ile oku:"
+  tts_voice: "Fenrir"
+  tts_style_prompt: "Tutkulu, epik ve sürükleyici bir futbol belgeseli anlatıcısı gibi dinamik vurgu ve doğal Türkçe tonlamayla oku:"
 
 video:
   width: 1080
