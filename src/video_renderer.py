@@ -56,10 +56,7 @@ def build_overlay_png(
     """Create 1080x1920 transparent documentary overlay with gold accents and @thelastwhistle watermark."""
     w = int(cfg["video"]["width"])
     h = int(cfg["video"]["height"])
-    fw = int(cfg["video"]["frame_width"])
-    fh = int(cfg["video"]["frame_height"])
-    fy = int(cfg["video"]["frame_y"])
-    fx = (w - fw) // 2
+    x_margin = 54
 
     colors = cfg["colors"]
     obsidian = _hex_to_rgba(colors["bg_obsidian"], 0)
@@ -70,13 +67,13 @@ def build_overlay_png(
     canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
 
-    # Top & bottom documentary gradient vignette
-    for y in range(0, 480):
-        alpha = int(200 * (1.0 - y / 480.0) ** 1.3)
+    # Top & bottom documentary gradient vignette (full-screen 9:16 readability)
+    for y in range(0, 560):
+        alpha = int(225 * (1.0 - y / 560.0) ** 1.25)
         draw.line([(0, y), (w, y)], fill=(obsidian[0], obsidian[1], obsidian[2], alpha))
-    for y in range(h - 620, h):
-        prog = (y - (h - 620)) / 620.0
-        alpha = int(195 * (prog ** 1.4))
+    for y in range(h - 700, h):
+        prog = (y - (h - 700)) / 700.0
+        alpha = int(225 * (prog ** 1.3))
         draw.line([(0, y), (w, y)], fill=(obsidian[0], obsidian[1], obsidian[2], alpha))
 
     font_bold_path = _resolve_font(cfg["video"]["font_bold"], "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
@@ -94,13 +91,13 @@ def build_overlay_png(
         tb = draw.textbbox((0, 0), tag_txt, font=font_tag)
         tw, th = tb[2] - tb[0], tb[3] - tb[1]
         draw.rounded_rectangle(
-            [fx, by, fx + tw + 30, by + th + 18],
+            [x_margin, by, x_margin + tw + 30, by + th + 18],
             radius=8,
             fill=(6, 11, 10, 190),
             outline=(gold[0], gold[1], gold[2], 220),
             width=2,
         )
-        draw.text((fx + 15, by + 7), tag_txt, font=font_tag, fill=gold)
+        draw.text((x_margin + 15, by + 7), tag_txt, font=font_tag, fill=gold)
 
     # Subtle minimalist whistle watermark + @thelastwhistle (top-right)
     wm_path: Path = cfg["watermark_path_abs"]
@@ -110,7 +107,7 @@ def build_overlay_png(
     hb = draw.textbbox((0, 0), handle_txt, font=font_handle)
     hw = hb[2] - hb[0]
 
-    right_edge = fx + fw
+    right_edge = w - x_margin
     handle_x = right_edge - hw
     handle_y = by + 9
     draw.text((handle_x, handle_y), handle_txt, font=font_handle, fill=(248, 250, 252, int(255 * wm_opacity)))
@@ -126,7 +123,7 @@ def build_overlay_png(
             canvas.alpha_composite(wm_faded, (wm_x, wm_y))
 
     # Centered 2-line documentary headline
-    lines = _wrap_headline(_tr_upper(headline), font_head, draw, max_w=fw)
+    lines = _wrap_headline(_tr_upper(headline), font_head, draw, max_w=w - 108)
     line_y = 258
     for ln in lines:
         lb = draw.textbbox((0, 0), ln, font=font_head)
@@ -142,16 +139,12 @@ def build_overlay_png(
     bar_y = max(line_y + 8, 405)
     draw.rounded_rectangle([bar_x, bar_y, bar_x + bar_w, bar_y + 5], radius=3, fill=gold)
 
-    # Crisp 3:2 documentary frame border
-    draw.rounded_rectangle(
-        [fx - 2, fy - 2, fx + fw + 2, fy + fh + 2],
-        radius=8,
-        outline=(gold[0], gold[1], gold[2], 200),
-        width=3,
-    )
-
     if source_credit:
-        draw.text((fx + 4, fy + fh + 12), source_credit, font=font_credit, fill=muted)
+        cb = draw.textbbox((0, 0), source_credit, font=font_credit)
+        cw = cb[2] - cb[0]
+        cx = (w - cw) // 2
+        draw.text((cx + 2, 1637), source_credit, font=font_credit, fill=(0, 0, 0, 200))
+        draw.text((cx, 1635), source_credit, font=font_credit, fill=muted)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_png, "PNG")
@@ -161,10 +154,6 @@ def build_overlay_png(
 def render_cover_jpg(hero_img: Path | None, overlay_png: Path, out_cover: Path, cfg: dict[str, Any]) -> Path:
     w = int(cfg["video"]["width"])
     h = int(cfg["video"]["height"])
-    fw = int(cfg["video"]["frame_width"])
-    fh = int(cfg["video"]["frame_height"])
-    fy = int(cfg["video"]["frame_y"])
-    fx = (w - fw) // 2
 
     if hero_img and hero_img.exists():
         with Image.open(hero_img).convert("RGB") as src:
@@ -176,22 +165,9 @@ def render_cover_jpg(hero_img: Path | None, overlay_png: Path, out_cover: Path, 
                 bg = src.crop((left, 0, left + new_w, src.height)).resize((w, h), Image.Resampling.LANCZOS)
             else:
                 new_h = int(src.width / tgt_ratio)
-                top = (src.height - new_h) // 2
+                top = (src.height - new_h) // 4
                 bg = src.crop((0, top, src.width, top + new_h)).resize((w, h), Image.Resampling.LANCZOS)
-            bg = bg.filter(ImageFilter.GaussianBlur(radius=22))
-            bg = ImageEnhance.Brightness(bg).enhance(0.50)
-            bg = bg.convert("RGBA")
-
-            c_ratio = fw / fh
-            if src_ratio > c_ratio:
-                cw = int(src.height * c_ratio)
-                cl = (src.width - cw) // 2
-                fg = src.crop((cl, 0, cl + cw, src.height)).resize((fw, fh), Image.Resampling.LANCZOS)
-            else:
-                ch = int(src.width / c_ratio)
-                ct = (src.height - ch) // 2
-                fg = src.crop((0, ct, src.width, ct + ch)).resize((fw, fh), Image.Resampling.LANCZOS)
-            bg.paste(fg, (fx, fy))
+            bg = ImageEnhance.Brightness(bg).enhance(0.95).convert("RGBA")
     else:
         bg = Image.new("RGBA", (w, h), _hex_to_rgba(cfg["colors"]["bg_obsidian"], 255))
 
@@ -230,18 +206,12 @@ def render_reel_mp4(
 
     w = int(cfg["video"]["width"])
     h = int(cfg["video"]["height"])
-    fw = int(cfg["video"]["frame_width"])
-    fh = int(cfg["video"]["frame_height"])
-    fy = int(cfg["video"]["frame_y"])
-    fx = (w - fw) // 2
     music_db = int(cfg["video"].get("music_volume_db", -16))
     out_mp4 = reel_dir / "reel.mp4"
 
     v_filter = (
-        f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},"
-        f"boxblur=24:3,eq=brightness=-0.24:saturation=0.70[bg];"
-        f"[bg][0:v]overlay={fx}:{fy}[mid];"
-        f"[mid][2:v]overlay=0:0,ass={ass_path.name}[vout]"
+        f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[bg];"
+        f"[bg][2:v]overlay=0:0,ass={ass_path.name}[vout]"
     )
 
     cmd = [
