@@ -1,0 +1,24 @@
+{
+  "updated_at": "2027-01-01T20:12:23.336951+00:00",
+  "score_out_of_100": 45,
+  "prompt_tuning_rule": "Senaryonun ilk 2 saniyesinde mutlaka izleyicide merak uyandıracak 'hiç kimsenin bilmediği bir detay' veya 'dramatik bir soru' ile başla.",
+  "winning_patterns": [
+    "Türk futbol tarihinin en ikonik dönüm noktası (Galatasaray UEFA Kupası) seçimi",
+    "TikTok üzerinde %6.25 gibi görece yüksek etkileşim oranı",
+    "Tarihi olayları kronolojik ve dramatik bir dille ele alma potansiyeli"
+  ],
+  "weak_points": [
+    "Tüm platformlarda toplam görüntülenme sayıcısının çok düşük kalması (kesintisiz dağıtım eksikliği)",
+    "YouTube Shorts ve Instagram'da ilk kanca testlerinin yetersiz kalışı ve düşük etkileşim"
+  ],
+  "top_improvements": [
+    "[Yüksek] İlk 2 Saniye Kancasını Güçlendir: Videolara direkt tarihle başlamak yerine, 'Hiç kimsenin beklemediği o saniye...' veya 'Tarih 17 Mayıs 2000, dakika 120...' gibi merak uyandırıcı görsel ve işitsel kancalarla başla."
+  ],
+  "next_video_ideas": [
+    {
+      "title": "Kadıköy'deki 6-6'lık Maçın İç Yüzü",
+      "hook": "Türk futbol tarihinin en çılgın, en akıl almaz 90 dakikası nasıl oynandı?",
+      "reason": "Fenerbahçe-Galatasaray rekabeti her zaman yüksek kitle etkileşimi ve yorum trafiği çeker."
+    }
+  ]
+}
