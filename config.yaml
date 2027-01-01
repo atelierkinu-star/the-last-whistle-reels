@@ -22,8 +22,8 @@ video:
   width: 1080
   height: 1920
   fps: 30
-  frame_width: 1020
-  frame_height: 680
+  frame_width: 1080
+  frame_height: 1920
   frame_y: 490
   scene_count: 6
   music_volume_db: -16
