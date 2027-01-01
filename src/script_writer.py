@@ -4,12 +4,34 @@ import json
 import re
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from google import genai
 from google.genai import types
 
 from src.story_selector import FootballStory
+
+
+def _load_growth_block() -> str:
+    """Load latest data-driven growth rules from data/growth_rules.json if available."""
+    try:
+        rules_path = Path(__file__).resolve().parent.parent / "data" / "growth_rules.json"
+        if not rules_path.exists():
+            return ""
+        data = json.loads(rules_path.read_text(encoding="utf-8"))
+        lines = []
+        if data.get("prompt_tuning_rule"):
+            lines.append(f"- Ana Strateji Kuralı: {data['prompt_tuning_rule']}")
+        for pat in (data.get("winning_patterns") or [])[:2]:
+            lines.append(f"- Kazanan Kalıp: {pat}")
+        for imp in (data.get("top_improvements") or [])[:3]:
+            lines.append(f"- İyileştirme: {imp}")
+        if not lines:
+            return ""
+        return "\nVERİYE DAYALI OTOMATİK BÜYÜME KURALLARI (son performans analizinden):\n" + "\n".join(lines) + "\n"
+    except Exception:
+        return ""
 
 
 def _parse_json_response(text: str) -> dict[str, Any]:
@@ -79,7 +101,8 @@ def generate_documentary_script(
         "- 'narration': Gemini TTS ile seslendirilecek 95-115 kelimelik derin, epik ve akıcı belgesel anlatımı. İlk cümle ilk 2 saniyede şok/merak uyandıran güçlü bir açılış olsun. Ardından olayın gerilimini ve dönüm noktasını sinematik dille anlat. Son cümlede izleyiciyi yoruma çeken güçlü bir kapanış sorusu sor. KESİNLİKLE emoji, hashtag, markdown (*, #), parantez içi yönerge veya URL içermesin.\n"
         "- 'video_search_queries': Maçın gerçek özet/arşiv video kliplerini bulmak için 4 adet kısa İngilizce/Türkçe futbol video arama sorgusu listesi (örn: ['Liverpool AC Milan 2005 Istanbul highlights', '2005 Champions League final goals', 'Steven Gerrard Istanbul 2005', 'Istanbul 2005 penalty shootout']).\n"
         "- 'caption': Instagram/Shorts/TikTok açıklaması. Kısa belgesel özeti + yorum sorusu + #thelastwhistle #futbol #futboltarihi #futbolhikayeleri #şampiyonlarligi #efsane hashtagleri.\n"
-        "- 'source_credit': 'Arşiv Görüntüleri'\n\n"
+        "- 'source_credit': 'Arşiv Görüntüleri'\n"
+        f"{_load_growth_block()}\n"
         "Sadece geçerli JSON formatında yanıt ver."
     )
 
