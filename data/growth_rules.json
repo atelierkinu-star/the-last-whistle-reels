@@ -1,24 +1,25 @@
 {
-  "updated_at": "2027-01-01T20:12:23.336951+00:00",
-  "score_out_of_100": 45,
-  "prompt_tuning_rule": "Senaryonun ilk 2 saniyesinde mutlaka izleyicide merak uyandıracak 'hiç kimsenin bilmediği bir detay' veya 'dramatik bir soru' ile başla.",
+  "score_out_of_100": 38,
+  "prompt_tuning_rule": "Senaryonun ilk 2 saniyesinde tarihi direkt vermek yerine, izleyiciyi kilit altında tutacak ses efekti eşliğinde 'Hangi hata o kupayı getirdi?' veya 'O an kulübede kimse nefes alamıyordu' gibi provokatif ve merak körükleyici bir kanca kullan.",
   "winning_patterns": [
-    "Türk futbol tarihinin en ikonik dönüm noktası (Galatasaray UEFA Kupası) seçimi",
-    "TikTok üzerinde %6.25 gibi görece yüksek etkileşim oranı",
-    "Tarihi olayları kronolojik ve dramatik bir dille ele alma potansiyeli"
+    "TikTok algoritmasının meta veriyi ve genel futbol kancasını kısmen test etmesi (538 izlenme)",
+    "Türk futbolunun ezeli rekabet ve kupa finali gibi yüksek duygusal tetikleyicilere sahip konularının seçilmesi"
   ],
   "weak_points": [
-    "Tüm platformlarda toplam görüntülenme sayıcısının çok düşük kalması (kesintisiz dağıtım eksikliği)",
-    "YouTube Shorts ve Instagram'da ilk kanca testlerinin yetersiz kalışı ve düşük etkileşim"
+    "YouTube Shorts kanalının hiç izlenme alamaması (0 view), algoritma optimizasyonu ve yayın saatleri hatası",
+    "Instagram ve TikTok'ta yorum ve kaydetme oranlarının neredeyse sıfırda kalması (CTA eksikliği)"
   ],
   "top_improvements": [
-    "[Yüksek] İlk 2 Saniye Kancasını Güçlendir: Videolara direkt tarihle başlamak yerine, 'Hiç kimsenin beklemediği o saniye...' veya 'Tarih 17 Mayıs 2000, dakika 120...' gibi merak uyandırıcı görsel ve işitsel kancalarla başla."
+    "[Yüksek] Yorum ve Kaydetme Çağrısı (CTA) Ekle: Videoların kapanışına 'Sen o dakikada sahada olsaydın ne yapardın? Yorumda buluşalım' gibi doğrudan etkileşim tetikleyicileri ekle.",
+    "[Yüksek] YouTube Shorts Optimizasyonu: Başlık, etiket ve kapak görseli stratejisini Shorts algoritmasının arama ve önerilenler sekmesine göre acilen yeniden düzenle.",
+    "[Orta] Görsel ve Ses Kancası Çeşitliliği: İlk saniyede ekrana 'gizli belge' veya 'unutulmaz bir kare' yansıtarak görsel tutma oranını (retention) yukarı çek."
   ],
   "next_video_ideas": [
     {
       "title": "Kadıköy'deki 6-6'lık Maçın İç Yüzü",
-      "hook": "Türk futbol tarihinin en çılgın, en akıl almaz 90 dakikası nasıl oynandı?",
-      "reason": "Fenerbahçe-Galatasaray rekabeti her zaman yüksek kitle etkileşimi ve yorum trafiği çeker."
+      "hook": "Tabelada 6-6 yazarken tribünlerde ve sahada tam olarak ne konuşuluyordu? Hiç kimsenin bilmediği o detay...",
+      "reason": "Fenerbahçe-Galatasaray rekabeti yüksek yorum ve paylaşım trafiği çekerek etkileşim oranını tırmandıracaktır."
     }
-  ]
+  ],
+  "updated_at": "2027-01-02T01:05:17.712163+00:00"
 }
